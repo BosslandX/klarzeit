@@ -488,7 +488,8 @@ wenn App-ID **und** Signatur übereinstimmen.
 
 | Version | Datum | Neu |
 |---|---|---|
-| **1.16.0** | 12.12.2026 | CSV-Import: eine Klarzeit-CSV wieder einlesen, etwa um Zeiten nachzutragen; Doppelte und Überschneidungen werden ausgelassen |
+| **1.16.1** | 12.12.2026 | PDF: Zeichen wie Pfeile oder Emoji in einer Tätigkeit zerlegen die Zeile nicht mehr |
+| 1.16.0 | 12.12.2026 | CSV-Import: eine Klarzeit-CSV wieder einlesen, etwa um Zeiten nachzutragen; Doppelte und Überschneidungen werden ausgelassen |
 | 1.15.0 | 20.11.2026 | Halbe Urlaubstage (auch an Clockodo), Resturlaub-Übertrag ab einem Startwert, Notiz am Urlaubstag |
 | 1.14.2 | 19.11.2026 | Einmaliger Feiertag 31.10.2017 in allen Bundesländern |
 | 1.14.1 | 18.11.2026 | Neues Logo: Stoppuhr in Pixelart |
