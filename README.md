@@ -488,7 +488,12 @@ wenn App-ID **und** Signatur übereinstimmen.
 
 | Version | Datum | Neu |
 |---|---|---|
-| **1.13.0** | 17.11.2026 | Arbeitstage als Wochentage, Feiertage je Bundesland, Vertrag gültig ab, Krankheit, geänderte Stoppuhr-Zeiten gekennzeichnet, Veranlassung von Überstunden, Hinweise nach dem Arbeitszeitgesetz |
+| **1.16.0** | 12.12.2026 | CSV-Import: eine Klarzeit-CSV wieder einlesen, etwa um Zeiten nachzutragen; Doppelte und Überschneidungen werden ausgelassen |
+| 1.15.0 | 20.11.2026 | Halbe Urlaubstage (auch an Clockodo), Resturlaub-Übertrag ab einem Startwert, Notiz am Urlaubstag |
+| 1.14.2 | 19.11.2026 | Einmaliger Feiertag 31.10.2017 in allen Bundesländern |
+| 1.14.1 | 18.11.2026 | Neues Logo: Stoppuhr in Pixelart |
+| 1.14.0 | 18.11.2026 | Clockodo im Alltag (Einträge vor „Übertragen ab“, als erledigt markieren, Vorgaben), Urlaubsabgleich ohne Krankheitstage mit Bescheinigung, Hinweis zur Wartezeit, Feiertage früherer Jahre nach damaligem Recht |
+| 1.13.0 | 17.11.2026 | Arbeitstage als Wochentage, Feiertage je Bundesland, Vertrag gültig ab, Krankheit, geänderte Stoppuhr-Zeiten gekennzeichnet, Veranlassung von Überstunden, Hinweise nach dem Arbeitszeitgesetz |
 | 1.12.1 | 17.11.2026 | Sicherheitsupdate: PDF-Bibliothek und Capacitor aktualisiert |
 | 1.12.0 | 22.10.2026 | Ende folgt dem Beginn; Pausen nur noch als Uhrzeit |
 | 1.11.0 | 10.10.2026 | Clockodo-Sperrfrist; automatisch übertragen |
