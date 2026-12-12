@@ -331,3 +331,25 @@ describe('Veranlassung im PDF (AUF-036)', () => {
     expect(ohne.output()).not.toContain('Veranlassung:');
   });
 });
+
+describe('Zeichen ausserhalb von Windows-1252 im PDF (AUF-051)', () => {
+  it('ein Pfeil in der Taetigkeit bricht die Zeile nicht mehr', () => {
+    const H = 3_600_000;
+    const tag = new Date(2026, 9, 15).getTime();
+    const emp: Employment = { ...defaultEmployment, startDate: new Date(2026, 0, 1).getTime(), weeklyHours: 40 };
+    const profil: Profile = { vorname: 'Max', nachname: 'Muster', personalnummer: '', arbeitgeber: '', abteilung: '' };
+    const eintrag: TimeEntry = {
+      employmentId: emp.id,
+      start: tag + 8 * H,
+      end: tag + 9 * H,
+      breakMinutes: 0,
+      activity: 'Upgrade 11.17.2 \u2192 12.5.0',
+      note: '',
+      source: 'manual',
+      createdAt: 0,
+      updatedAt: 0,
+    };
+    const out = buildReportPdf(profil, monthPeriod(tag), [eintrag], emp).output();
+    expect(out).toContain('Upgrade 11.17.2 -> 12.5.0');
+  });
+});

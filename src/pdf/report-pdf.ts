@@ -23,6 +23,7 @@ import { waitingPeriodEnd, type Employment, type VacationStatus } from '../domai
 import { BUNDESLAENDER } from '../domain/holidays';
 import { changedTrackedTimes } from '../domain/tracked-times';
 import { overtimeAuthorizationLine } from '../domain/overtime-authorization';
+import { pdfSafeEmployment, pdfSafeEntry, pdfSafeProfile } from './pdf-text';
 import { displayName } from '../db/profile';
 
 /** Zusatzdaten fuer Monatsreports: Arbeitszeitkonto + Urlaub. */
@@ -469,8 +470,21 @@ export function entryLegend(entries: readonly TimeEntry[]): string[] {
   ];
 }
 
-/** Baut einen vollstaendigen PDF-Report (Kopfband, Mitarbeiter, KPIs, Tabelle). */
+/**
+ * Baut einen vollstaendigen PDF-Report (Kopfband, Mitarbeiter, KPIs, Tabelle). Alle Texte des Nutzers gehen vorher
+ * durch `pdfSafeText` (AUF-051): Ein Zeichen ausserhalb von Windows-1252 braeche sonst die ganze Zeile.
+ */
 export function buildReportPdf(
+  profile: Profile,
+  period: Period,
+  entries: TimeEntry[],
+  employment: Employment,
+  extras?: ReportExtras,
+): jsPDF {
+  return drawReport(pdfSafeProfile(profile), period, entries.map(pdfSafeEntry), pdfSafeEmployment(employment), extras);
+}
+
+function drawReport(
   profile: Profile,
   period: Period,
   entries: TimeEntry[],
