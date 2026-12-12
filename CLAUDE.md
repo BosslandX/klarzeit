@@ -456,6 +456,22 @@ node tools/version-json-pruefen.mjs <version.json> <build.gradle> <apk-dateiname
   `balance.test.ts` (36 Tests, Hilfen `emp`, `SOLL`, `entry` als Kopie); `employment.test.ts` (1021 → 661 Zeilen)
   behält die gemischten Blöcke AUF-007, AUF-029, AUF-031. Belegt: dieselben 404 Testnamen, `tsc
   --noUnusedLocals` dieselben 5 Stellen.
+- **CSV-Import (AUF-050):** „CSV importieren …“ in „Mehr“ > Daten-Backup liest die eigene CSV (`entriesToCsv`) wieder
+  ein, etwa um Zeiten nachzutragen.
+  - **Prüfen ohne Speichern:** `planCsvImport` in `src/domain/csv-import.ts` (rein). Die Kopfzeile muss genau `CSV_HEADER`
+    sein, sonst Abbruch. Die Beschäftigung kommt über den Namen, ersatzweise über die ID. Liegt „Ende“ nicht nach
+    „Start“, gehört es zum Folgetag, denn der Export trägt nur das Datum des Beginns. Den Formelschutz `'` von
+    `csvCell` nimmt `unescapeCell` zurück.
+  - **Ausgelassen** wird eine Zeile mit ungültigem Wert, mit unbekannter oder nicht eindeutiger Beschäftigung, und eine,
+    die sich mit einem vorhandenen oder schon übernommenen Eintrag **derselben** Beschäftigung überschneidet. Gemeldet
+    wird je Zeile mit Nummer (Kopfzeile = 1) und Grund.
+  - **Angelegt** wird `source: 'manual'`, `clockodo: null` (also nie automatisch an Clockodo) und ohne `breaks` (nur
+    `breakMinutes` aus „Pause_min“). „Dauer_h“ und „Quelle“ liest der Import nicht.
+  - **Ablauf** in `BackupSection`: prüfen, Rückfrage (`csvImportQuestion`: Zahl, Summe, höchstens zehn ausgelassene
+    Zeilen einzeln), erst nach Zustimmung `addEntries` (`bulkAdd`). Ohne übernehmbare Zeile kommt nur „Nichts zu
+    importieren.“
+  - **Wer `entriesToCsv` ändert**, zieht `CSV_HEADER` mit. Der Rundweg-Test in `backup.test.ts` (Export → Import gleich)
+    fängt eine Abweichung.
 - Zeiten immer als **Epoch-Millisekunden** speichern; Formatierung nur in `src/domain/time.ts`.
 - PDF/Teilen ausschließlich über `src/pdf/`. Web-Fallback (Download) ist eingebaut.
 - `vite.config.ts`: `base: './'` ist Pflicht (Capacitor lädt via file://).

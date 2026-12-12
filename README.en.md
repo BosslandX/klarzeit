@@ -88,7 +88,8 @@ timesheet.
 **📄 PDF and CSV**
 
 Timesheets for a single entry, day, week, month or any period, straight to the share
-sheet. CSV with semicolons and decimal commas for German Excel.
+sheet. CSV with semicolons and decimal commas for German Excel; a Klarzeit CSV can be
+imported again, e.g. to add missing times.
 
 </td>
 <td width="33%" valign="top">

@@ -97,7 +97,8 @@ Konto, Urlaub und Nachweis.
 **📄 PDF und CSV**
 
 Stundennachweis für einen Eintrag, Tag, Woche, Monat oder freien Zeitraum,
-direkt ins Teilen-Menü. CSV mit Semikolon und Dezimalkomma für Excel.
+direkt ins Teilen-Menü. CSV mit Semikolon und Dezimalkomma für Excel;
+eine Klarzeit-CSV lässt sich wieder einlesen, etwa um Zeiten nachzutragen.
 Geänderte Stoppuhr-Zeiten sind gekennzeichnet, die Veranlassung von
 Überstunden steht dabei.
 
