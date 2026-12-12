@@ -46,7 +46,8 @@ import {
   INITIAL_EMPLOYMENT_ID,
 } from './employment';
 import { db } from './db';
-import { getAllEntries } from './entries';
+import { addEntries, getAllEntries } from './entries';
+import { planCsvImport } from '../domain/csv-import';
 import { getProfile } from './profile';
 import {
   buildBackup,
@@ -1176,5 +1177,62 @@ describe('Von Hand erledigt im Backup (AUF-040)', () => {
     const imported = await getAllEntries();
     expect(imported).toHaveLength(1);
     expect(Object.prototype.hasOwnProperty.call(imported[0], 'clockodoDone')).toBe(false);
+  });
+});
+
+describe('CSV-Export und CSV-Import (AUF-050)', () => {
+  beforeEach(async () => {
+    prefStore.clear();
+    await Dexie.delete('zeiterfassung');
+    db.close();
+    await db.open();
+  });
+
+  const zwei = [emp('emp-1', 'Hauptjob', 30), emp('emp-b', 'Nebenjob', 10)];
+  const eintraege = [
+    baseEntry({
+      employmentId: 'emp-1',
+      start: new Date(2026, 9, 5, 22, 0).getTime(),
+      end: new Date(2026, 9, 6, 1, 30).getTime(),
+      breakMinutes: 20,
+      activity: 'Nacht; Bereitschaft',
+      note: '"wichtig"',
+      overtimeAuthorization: '=angeordnet',
+    }),
+    baseEntry({
+      employmentId: 'emp-b',
+      start: new Date(2026, 9, 6, 17, 30).getTime(),
+      end: new Date(2026, 9, 6, 20, 0).getTime(),
+      activity: 'Abendtermin',
+    }),
+  ] as unknown as import('../domain/types').TimeEntry[];
+
+  it('was der Export schreibt, liest der Import gleich zurueck', () => {
+    const plan = planCsvImport(entriesToCsv(eintraege, zwei), zwei, []);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.entries).toEqual(
+      eintraege.map((e) => ({
+        employmentId: e.employmentId,
+        start: e.start,
+        end: e.end,
+        breakMinutes: e.breakMinutes,
+        activity: e.activity,
+        note: e.note,
+        source: 'manual',
+        clockodo: null,
+        ...(e.overtimeAuthorization ? { overtimeAuthorization: e.overtimeAuthorization } : {}),
+      })),
+    );
+  });
+
+  it('addEntries legt alle an, mit Zeitstempel', async () => {
+    const plan = planCsvImport(entriesToCsv(eintraege, zwei), zwei, []);
+    expect(await addEntries(plan.entries)).toBe(2);
+    const gespeichert = await getAllEntries();
+    expect(gespeichert.map((e) => [e.employmentId, e.activity, e.source])).toEqual([
+      ['emp-1', 'Nacht; Bereitschaft', 'manual'],
+      ['emp-b', 'Abendtermin', 'manual'],
+    ]);
+    expect(gespeichert.every((e) => e.createdAt > 0 && e.createdAt === e.updatedAt)).toBe(true);
   });
 });

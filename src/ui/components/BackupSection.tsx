@@ -8,16 +8,18 @@ import {
   entriesToCsv,
   restoreBackup,
 } from '../../db/backup';
-import { clearAllEntries, getAllEntries, countEntries } from '../../db/entries';
+import { addEntries, clearAllEntries, getAllEntries, countEntries } from '../../db/entries';
+import { csvImportQuestion, planCsvImport } from '../../domain/csv-import';
 import { shareTextFile } from '../../pdf/share';
 
 /**
  * Daten-Backup: exportieren, importieren (zusammenfuehren oder ersetzen), alle Eintraege als CSV,
- * alle Eintraege loeschen (aus MoreScreen ausgelagert, AUF-043).
+ * eine Klarzeit-CSV importieren (AUF-050), alle Eintraege loeschen (aus MoreScreen ausgelagert, AUF-043).
  */
 export function BackupSection({ employments }: { employments: readonly Employment[] }) {
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const csvRef = useRef<HTMLInputElement>(null);
 
   const stamp = () => format(Date.now(), 'yyyy-MM-dd_HHmm');
 
@@ -85,6 +87,29 @@ export function BackupSection({ employments }: { employments: readonly Employmen
     }
   };
 
+  const onImportCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // erlaubt erneuten Import derselben Datei
+    if (!file) return;
+    setBusy(true);
+    try {
+      // Erst pruefen, dann fragen, dann anlegen (AUF-050): ohne Zustimmung wird nichts gespeichert.
+      const plan = planCsvImport(await file.text(), await getEmployments(), await getAllEntries());
+      const summary = csvImportQuestion(plan);
+      if (plan.entries.length === 0) {
+        window.alert(`Nichts zu importieren.\n\n${summary}`);
+        return;
+      }
+      if (!window.confirm(`CSV importieren?\n\n${summary}`)) return;
+      const n = await addEntries(plan.entries);
+      window.alert(`${n} Eintraege importiert.`);
+    } catch (err) {
+      window.alert(`CSV-Import fehlgeschlagen: ${msg(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const wipeAll = async () => {
     const n = await countEntries();
     const clockodoExtra = employments.some((e) => e.clockodo !== null)
@@ -119,12 +144,22 @@ export function BackupSection({ employments }: { employments: readonly Employmen
       <button className="btn btn-block" disabled={busy} onClick={() => void exportCsvAll()}>
         Alle Eintraege als CSV
       </button>
+      <button className="btn btn-block" disabled={busy} onClick={() => csvRef.current?.click()}>
+        CSV importieren …
+      </button>
       <input
         ref={fileRef}
         type="file"
         accept=".json,application/json"
         hidden
         onChange={(e) => void onImportFile(e)}
+      />
+      <input
+        ref={csvRef}
+        type="file"
+        accept=".csv,text/csv,text/comma-separated-values"
+        hidden
+        onChange={(e) => void onImportCsv(e)}
       />
       <button className="btn btn-block danger-outline" disabled={busy} onClick={() => void wipeAll()}>
         Alle Daten loeschen

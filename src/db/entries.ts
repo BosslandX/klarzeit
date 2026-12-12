@@ -21,6 +21,13 @@ export async function addEntry(
   });
 }
 
+/** Legt mehrere Eintraege in einem Zug an, etwa aus dem CSV-Import (AUF-050); liefert ihre Zahl. */
+export async function addEntries(entries: readonly NewEntry[]): Promise<number> {
+  const now = Date.now();
+  await db.entries.bulkAdd(entries.map((e) => ({ ...e, createdAt: now, updatedAt: now })));
+  return entries.length;
+}
+
 export async function updateEntry(
   id: number,
   patch: Partial<TimeEntry>,
