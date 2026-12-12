@@ -472,6 +472,17 @@ node tools/version-json-pruefen.mjs <version.json> <build.gradle> <apk-dateiname
     importieren.“
   - **Wer `entriesToCsv` ändert**, zieht `CSV_HEADER` mit. Der Rundweg-Test in `backup.test.ts` (Export → Import gleich)
     fängt eine Abweichung.
+- **Text im PDF (AUF-051):** Das PDF setzt Helvetica und kennt nur Windows-1252. Ein anderes Zeichen in einer Zeile
+  lässt jsPDF die ganze Zeile anders kodieren: Lücken zwischen den Buchstaben, „!'“ statt Pfeil, Text über den Rand.
+  Gemessen: Alle 251 Zeichen von Windows-1252 bleiben 8-Bit, jedes andere kippt die Zeile.
+  - **Hülle:** `buildReportPdf` schickt Profil, Beschäftigung (Name, Arbeitgeber, Personalnummer, Abteilung,
+    Kontohinweis) und Einträge (Tätigkeit, Notiz, Veranlassung) durch `pdfSafeText` (`src/pdf/pdf-text.ts`) und
+    zeichnet dann mit `drawReport`. Gespeichert wird nichts davon.
+  - **Regel je Zeichen:** Windows-1252 bleibt; Pfeile, Vergleichszeichen, Minus und Bindestriche aus der Ersatztabelle
+    (`->`, `<=` …); sonst der Grundbuchstabe (NFKD ohne Kategorie M), wenn er in Windows-1252 liegt; sonst `?` für
+    Buchstaben und Ziffern, für Symbole und Emoji nichts.
+  - **Ein neues Textfeld, das ins PDF geht**, gehört in `pdfSafeProfile`, `pdfSafeEmployment` oder `pdfSafeEntry`.
+    Feste Texte im Code bleiben in Windows-1252.
 - Zeiten immer als **Epoch-Millisekunden** speichern; Formatierung nur in `src/domain/time.ts`.
 - PDF/Teilen ausschließlich über `src/pdf/`. Web-Fallback (Download) ist eingebaut.
 - `vite.config.ts`: `base: './'` ist Pflicht (Capacitor lädt via file://).
